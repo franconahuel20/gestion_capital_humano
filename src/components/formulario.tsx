@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type ComponentProps, type ReactNode } from "react";
+import { useActionState, useEffect, useRef, type ComponentProps, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { Aviso, claseBoton } from "@/components/ui";
 
@@ -34,6 +34,58 @@ export function MensajeEstado({ estado, className }: { estado: EstadoAccion; cla
     <Aviso tipo={estado.error ? "error" : "exito"} className={className}>
       {estado.error ?? estado.ok}
     </Aviso>
+  );
+}
+
+type AccionServidor = (previo: EstadoAccion, formData: FormData) => Promise<EstadoAccion>;
+
+/**
+ * Formulario genérico para Server Actions: los campos llegan como children
+ * (renderizados en el servidor) y el resultado se muestra arriba del botón.
+ */
+export function FormularioConEstado({
+  accion,
+  children,
+  textoBoton,
+  textoPendiente,
+  variante = "primario",
+  tamano = "md",
+  className,
+  confirmar,
+  limpiar,
+}: {
+  accion: AccionServidor;
+  children: ReactNode;
+  textoBoton: ReactNode;
+  textoPendiente?: string;
+  variante?: "primario" | "secundario" | "fantasma" | "peligro" | "exito";
+  tamano?: "sm" | "md";
+  className?: string;
+  confirmar?: string;
+  limpiar?: boolean;
+}) {
+  const [estado, despachar] = useActionState<EstadoAccion, FormData>(accion, null);
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => {
+    if (limpiar && estado?.ok) ref.current?.reset();
+  }, [estado, limpiar]);
+  return (
+    <form
+      ref={ref}
+      action={despachar}
+      className={className}
+      onSubmit={(e) => {
+        if (confirmar && !window.confirm(confirmar)) e.preventDefault();
+      }}
+    >
+      {children}
+      <div className="flex flex-wrap items-center gap-3">
+        <BotonEnviar variante={variante} tamano={tamano} textoPendiente={textoPendiente}>
+          {textoBoton}
+        </BotonEnviar>
+        <MensajeEstado estado={estado} className="flex-1 py-1.5" />
+      </div>
+    </form>
   );
 }
 
