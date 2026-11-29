@@ -389,6 +389,7 @@ base AS (
          ROUND(kw.puntaje, 2) AS puntaje_palabras_clave,
          kw.encontradas AS palabras_encontradas,
          kw.faltantes   AS palabras_faltantes,
+         (co.puntaje IS NOT NULL OR kw.puntaje IS NOT NULL) AS perfil_configurado,
          (re.orden_obligatorio IS NULL OR ca.orden_educativo >= re.orden_obligatorio) AS cumple_educacion,
          (rx.anios_minimos IS NULL OR ca.anios_experiencia >= rx.anios_minimos)       AS cumple_experiencia,
          re.nivel_obligatorio, rx.anios_minimos,
@@ -420,6 +421,7 @@ SELECT id_candidato, id_puesto,
        ROUND(COALESCE(suma_ponderada / NULLIF(suma_pesos, 0), 0), 2) AS puntaje_total,
        (cumple_educacion AND cumple_experiencia
         AND indispensables_ausentes IS NULL AND excluyentes_faltantes IS NULL) AS cumple_excluyentes,
+       perfil_configurado,
        NULLIF(concat_ws(' | ',
          CASE WHEN NOT cumple_educacion   THEN 'Nivel educativo menor al obligatorio (' || nivel_obligatorio || ')' END,
          CASE WHEN NOT cumple_experiencia THEN 'Menos de ' || anios_minimos
@@ -430,7 +432,7 @@ SELECT id_candidato, id_puesto,
        ), '') AS motivos_descarte
 FROM calc;
 
-COMMENT ON VIEW vw_puntaje_candidato_puesto IS 'Matriz de talento: puntaje ATS de cada candidato para cada puesto';
+COMMENT ON VIEW vw_puntaje_candidato_puesto IS 'Matriz de talento: puntaje ATS de cada candidato para cada puesto (perfil_configurado = el puesto define competencias o palabras clave)';
 
 -- Ranking de cada vacante: matriz + cuestionario de filtro de la vacante
 CREATE OR REPLACE VIEW vw_ranking_postulacion AS
@@ -495,10 +497,11 @@ FROM (
   FROM vw_puntaje_candidato_puesto m
   JOIN puesto p    ON p.id_puesto = m.id_puesto
   JOIN candidato c ON c.id_candidato = m.id_candidato
+  WHERE m.perfil_configurado
 ) r
 WHERE r.posicion <= 5;
 
-COMMENT ON VIEW vw_mejores_candidatos_puesto IS 'Top 5 de candidatos por puesto según el ATS';
+COMMENT ON VIEW vw_mejores_candidatos_puesto IS 'Top 5 de candidatos por puesto según el ATS (solo puestos con perfil ATS configurado)';
 
 -- Resumen de cada vacante para el tablero
 CREATE OR REPLACE VIEW vw_resumen_vacante AS
