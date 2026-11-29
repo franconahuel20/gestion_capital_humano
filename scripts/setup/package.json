@@ -1,0 +1,12 @@
+{
+  "name": "gch-db-setup",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dependencias del script que prepara la base de datos dentro de la imagen Docker.",
+  "type": "module",
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "pdf-lib": "1.17.1",
+    "pg": "8.23.1"
+  }
+}

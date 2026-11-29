@@ -1,0 +1,30 @@
+# Lo que no debe viajar al contexto de construcción de Docker
+
+# Dependencias y compilaciones locales (se reinstalan dentro de la imagen)
+node_modules
+scripts/setup/node_modules
+.next
+out
+build
+src/generated
+*.tsbuildinfo
+next-env.d.ts
+
+# Secretos y variables locales
+.env
+.env.*
+!.env.example
+
+# Control de versiones, documentación y herramientas
+.git
+.gitignore
+.gitattributes
+docs
+README.md
+*.log
+.vscode
+.idea
+.claude
+Dockerfile
+docker-compose.yml
+.dockerignore

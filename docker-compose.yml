@@ -1,0 +1,70 @@
+# GCH Talento: PostgreSQL 18 + aplicación Next.js + pgAdmin 4
+#
+#   docker compose up -d --build     levanta todo (http://localhost:3000)
+#   Puertos configurables en .env: APP_PORT (3000), DB_PORT (5440), PGADMIN_PORT (5050)
+#   docker compose up -d db          solo la base, para trabajar con "npm run dev"
+#   docker compose down              detiene (los datos quedan en el volumen pgdata)
+#   docker compose down -v           detiene y BORRA la base
+#
+# Las variables se leen del archivo .env (plantilla: .env.example).
+
+name: gestion-capital-humano
+
+services:
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gch}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Definí POSTGRES_PASSWORD en el archivo .env}
+      POSTGRES_DB: ${POSTGRES_DB:-gestion_capital_humano}
+      TZ: UTC
+    ports:
+      # Solo accesible desde esta PC
+      - "127.0.0.1:${DB_PORT:-5440}:5432"
+    volumes:
+      # En PostgreSQL 18 los datos viven en /var/lib/postgresql/18/docker
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    image: gestion-capital-humano:1.0.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-gch}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-gestion_capital_humano}
+      AUTH_SECRET: ${AUTH_SECRET:?Definí AUTH_SECRET en el archivo .env}
+      SUPERADMIN_EMAIL: ${SUPERADMIN_EMAIL:?Definí SUPERADMIN_EMAIL en el archivo .env}
+      SUPERADMIN_PASSWORD: ${SUPERADMIN_PASSWORD:?Definí SUPERADMIN_PASSWORD en el archivo .env}
+      SUPERADMIN_NOMBRE: ${SUPERADMIN_NOMBRE:-Superusuario}
+      APP_TIMEZONE: ${APP_TIMEZONE:-America/Argentina/Tucuman}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${APP_PORT:-3000}:3000"
+
+  pgadmin:
+    image: dpage/pgadmin4:9
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:?Definí PGADMIN_DEFAULT_PASSWORD en el archivo .env}
+      PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED: "False"
+    ports:
+      - "127.0.0.1:${PGADMIN_PORT:-5050}:80"
+    volumes:
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
+      - pgadmin:/var/lib/pgadmin
+
+volumes:
+  pgdata:
+  pgadmin:
