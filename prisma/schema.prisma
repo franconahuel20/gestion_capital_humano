@@ -1,0 +1,1266 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["gestion_puestos_rnpn"]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model analisis_puesto {
+  id_analisis                                     Int                  @id(map: "pk_analisis_puesto") @default(autoincrement())
+  id_puesto                                       Int
+  id_analista                                     Int
+  id_aprobador                                    Int?
+  fecha_inicio                                    DateTime             @db.Date
+  fecha_fin                                       DateTime?            @db.Date
+  estado                                          estado_analisis_enum @default(PLANIFICADO)
+  observaciones                                   String?
+  empleado_analisis_puesto_id_analistaToempleado  empleado             @relation("analisis_puesto_id_analistaToempleado", fields: [id_analista], references: [id_empleado], map: "fk_analisis_analista")
+  empleado_analisis_puesto_id_aprobadorToempleado empleado?            @relation("analisis_puesto_id_aprobadorToempleado", fields: [id_aprobador], references: [id_empleado], map: "fk_analisis_aprobador")
+  puesto                                          puesto               @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_analisis_puesto")
+  fuente_analisis                                 fuente_analisis[]
+
+  @@unique([id_puesto, fecha_inicio], map: "uq_analisis")
+  @@index([id_analista], map: "ix_analisis_analista")
+  @@index([id_aprobador], map: "ix_analisis_aprobador")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model auditoria {
+  id_auditoria BigInt   @id(map: "pk_auditoria") @default(autoincrement())
+  id_usuario   Int?
+  accion       String   @db.VarChar(60)
+  entidad      String?  @db.VarChar(63)
+  id_entidad   String?  @db.VarChar(60)
+  detalle      Json?
+  direccion_ip String?  @db.VarChar(45)
+  fecha        DateTime @default(now()) @db.Timestamp(0)
+  usuario      usuario? @relation(fields: [id_usuario], references: [id_usuario], map: "fk_auditoria_usuario")
+
+  @@index([fecha(sort: Desc)], map: "ix_auditoria_fecha")
+  @@index([id_usuario], map: "ix_auditoria_usuario")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model autoridad_puesto {
+  id_autoridad   Int                 @id(map: "pk_autoridad_puesto") @default(autoincrement())
+  id_puesto      Int
+  tipo_autoridad tipo_autoridad_enum
+  descripcion    String              @db.VarChar(300)
+  puesto         puesto              @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_autoridad_puesto")
+
+  @@index([id_puesto], map: "ix_autoridad_puesto")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model bitacora_actualizacion {
+  id_bitacora         Int                 @id(map: "pk_bitacora") @default(autoincrement())
+  id_manual           Int
+  id_puesto           Int?
+  id_responsable      Int?
+  fecha_cambio        DateTime            @default(now()) @db.Timestamp(0)
+  descripcion_cambio  String              @db.VarChar(500)
+  aprobado_por        String?             @db.VarChar(150)
+  manual_organizacion manual_organizacion @relation(fields: [id_manual], references: [id_manual], onDelete: Cascade, map: "fk_bitacora_manual")
+  puesto              puesto?             @relation(fields: [id_puesto], references: [id_puesto], map: "fk_bitacora_puesto")
+  empleado            empleado?           @relation(fields: [id_responsable], references: [id_empleado], map: "fk_bitacora_responsable")
+
+  @@index([id_manual], map: "ix_bitacora_manual")
+  @@index([id_puesto], map: "ix_bitacora_puesto")
+  @@index([id_responsable], map: "ix_bitacora_responsable")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model candidato {
+  id_candidato             Int                     @id(map: "pk_candidato") @default(autoincrement())
+  documento_identidad      String?                 @unique(map: "uq_candidato_documento") @db.VarChar(20)
+  nombres                  String                  @db.VarChar(80)
+  apellidos                String                  @db.VarChar(80)
+  correo                   String                  @unique(map: "uq_candidato_correo") @db.VarChar(120)
+  id_nivel_educativo       Int?                    @db.SmallInt
+  anios_experiencia        Int                     @default(0) @db.SmallInt
+  id_empleado              Int?
+  telefono                 String?                 @db.VarChar(25)
+  ciudad                   String?                 @db.VarChar(80)
+  pais                     String?                 @default("El Salvador") @db.VarChar(60)
+  fecha_nacimiento         DateTime?               @db.Date
+  linkedin_url             String?                 @db.VarChar(200)
+  resumen_profesional      String?
+  expectativa_salarial     Decimal?                @db.Decimal(12, 2)
+  disponibilidad           disponibilidad_enum?
+  origen                   origen_candidato_enum   @default(FORMULARIO)
+  acepta_tratamiento_datos Boolean                 @default(false)
+  fecha_registro           DateTime                @default(now()) @db.Timestamp(0)
+  empleado                 empleado?               @relation(fields: [id_empleado], references: [id_empleado], map: "fk_candidato_empleado")
+  nivel_educativo          nivel_educativo?        @relation(fields: [id_nivel_educativo], references: [id_nivel_educativo], map: "fk_candidato_nivel_edu")
+  candidato_competencia    candidato_competencia[]
+  candidato_experiencia    candidato_experiencia[]
+  candidato_formacion      candidato_formacion[]
+  documento_candidato      documento_candidato[]
+  postulacion              postulacion[]
+
+  @@index([id_empleado], map: "ix_candidato_empleado")
+  @@index([id_nivel_educativo], map: "ix_candidato_nivel_edu")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model candidato_competencia {
+  id_candidato   Int
+  id_competencia Int
+  nivel          Int                     @db.SmallInt
+  origen         origen_competencia_enum @default(DECLARADA)
+  candidato      candidato               @relation(fields: [id_candidato], references: [id_candidato], onDelete: Cascade, map: "fk_cand_comp_candidato")
+  competencia    competencia             @relation(fields: [id_competencia], references: [id_competencia], map: "fk_cand_comp_competencia")
+
+  @@id([id_candidato, id_competencia], map: "pk_candidato_competencia")
+  @@index([id_competencia], map: "ix_cand_comp_competencia")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model candidato_experiencia {
+  id_experiencia Int       @id(map: "pk_candidato_experiencia") @default(autoincrement())
+  id_candidato   Int
+  empresa        String    @db.VarChar(150)
+  cargo          String    @db.VarChar(150)
+  fecha_inicio   DateTime  @db.Date
+  fecha_fin      DateTime? @db.Date
+  descripcion    String?
+  candidato      candidato @relation(fields: [id_candidato], references: [id_candidato], onDelete: Cascade, map: "fk_cand_exp_candidato")
+
+  @@index([id_candidato], map: "ix_cand_exp_candidato")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model candidato_formacion {
+  id_formacion       Int             @id(map: "pk_candidato_formacion") @default(autoincrement())
+  id_candidato       Int
+  id_nivel_educativo Int             @db.SmallInt
+  titulo             String          @db.VarChar(150)
+  institucion        String?         @db.VarChar(150)
+  anio_egreso        Int?            @db.SmallInt
+  en_curso           Boolean         @default(false)
+  candidato          candidato       @relation(fields: [id_candidato], references: [id_candidato], onDelete: Cascade, map: "fk_formacion_candidato")
+  nivel_educativo    nivel_educativo @relation(fields: [id_nivel_educativo], references: [id_nivel_educativo], map: "fk_formacion_nivel")
+
+  @@index([id_candidato], map: "ix_formacion_candidato")
+  @@index([id_nivel_educativo], map: "ix_formacion_nivel")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model capacitacion {
+  id_capacitacion            Int                          @id(map: "pk_capacitacion") @default(autoincrement())
+  nombre                     String                       @db.VarChar(150)
+  modalidad                  modalidad_enum
+  horas                      Int                          @db.SmallInt
+  fecha_inicio               DateTime                     @db.Date
+  fecha_fin                  DateTime                     @db.Date
+  proveedor                  String?                      @db.VarChar(150)
+  capacitacion_competencia   capacitacion_competencia[]
+  participacion_capacitacion participacion_capacitacion[]
+
+  @@unique([nombre, fecha_inicio], map: "uq_capacitacion")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model capacitacion_competencia {
+  id_capacitacion Int
+  id_competencia  Int
+  capacitacion    capacitacion @relation(fields: [id_capacitacion], references: [id_capacitacion], onDelete: Cascade, map: "fk_cc_capacitacion")
+  competencia     competencia  @relation(fields: [id_competencia], references: [id_competencia], map: "fk_cc_competencia")
+
+  @@id([id_capacitacion, id_competencia], map: "pk_capacitacion_competencia")
+  @@index([id_competencia], map: "ix_cc_competencia")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model competencia {
+  id_competencia           Int                        @id(map: "pk_competencia") @default(autoincrement())
+  nombre                   String                     @db.VarChar(200)
+  tipo_competencia         tipo_competencia_enum
+  categoria                categoria_competencia_enum
+  descripcion              String?                    @db.VarChar(300)
+  candidato_competencia    candidato_competencia[]
+  capacitacion_competencia capacitacion_competencia[]
+  empleado_competencia     empleado_competencia[]
+  puesto_competencia       puesto_competencia[]
+
+  @@unique([nombre, tipo_competencia], map: "uq_competencia")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model condicion_trabajo {
+  id_condicion      Int           @id(map: "pk_condicion_trabajo") @default(autoincrement())
+  id_puesto         Int
+  ambiente          ambiente_enum
+  porcentaje_tiempo Int           @db.SmallInt
+  descripcion       String?       @db.VarChar(250)
+  puesto            puesto        @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_condicion_puesto")
+
+  @@unique([id_puesto, ambiente], map: "uq_condicion")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model criterio_ponderacion {
+  id_puesto Int
+  criterio  criterio_ponderacion_enum
+  peso      Decimal                   @db.Decimal(5, 2)
+  puesto    puesto                    @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_criterio_puesto")
+
+  @@id([id_puesto, criterio], map: "pk_criterio_ponderacion")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model documento_candidato {
+  id_documento     Int                      @id(map: "pk_documento_candidato") @default(autoincrement())
+  id_candidato     Int
+  id_postulacion   Int?
+  tipo_documento   tipo_documento_enum      @default(CV)
+  nombre_archivo   String                   @db.VarChar(255)
+  tipo_mime        String                   @db.VarChar(100)
+  tamano_bytes     Int
+  contenido        Bytes
+  hash_sha256      String                   @db.Char(64)
+  texto_extraido   String?
+  busqueda         Unsupported("tsvector")? @default(dbgenerated("to_tsvector('spanish'::regconfig, COALESCE(texto_extraido, ''::text))"))
+  fecha_carga      DateTime                 @default(now()) @db.Timestamp(0)
+  id_usuario_carga Int?
+  candidato        candidato                @relation(fields: [id_candidato], references: [id_candidato], onDelete: Cascade, map: "fk_documento_candidato")
+  postulacion      postulacion?             @relation(fields: [id_postulacion], references: [id_postulacion], map: "fk_documento_postulacion")
+  usuario          usuario?                 @relation(fields: [id_usuario_carga], references: [id_usuario], map: "fk_documento_usuario")
+
+  @@unique([id_candidato, hash_sha256], map: "uq_documento_hash")
+  @@index([busqueda], map: "ix_documento_busqueda", type: Gin)
+  @@index([id_postulacion], map: "ix_documento_postulacion")
+  @@index([id_usuario_carga], map: "ix_documento_usuario")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model elemento_competencia {
+  id_elemento           Int                @id(map: "pk_elemento_competencia") @default(autoincrement())
+  id_unidad_competencia Int
+  orden                 Int                @db.SmallInt
+  descripcion           String
+  frecuencia            frecuencia_enum?
+  unidad_competencia    unidad_competencia @relation(fields: [id_unidad_competencia], references: [id_unidad_competencia], onDelete: Cascade, map: "fk_elemento_unidad_comp")
+
+  @@unique([id_unidad_competencia, orden], map: "uq_elemento_orden")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model empleado {
+  id_empleado                                            Int                          @id(map: "pk_empleado") @default(autoincrement())
+  legajo                                                 String                       @unique(map: "uq_empleado_legajo") @db.VarChar(15)
+  documento_identidad                                    String                       @unique(map: "uq_empleado_documento") @db.VarChar(20)
+  nombres                                                String                       @db.VarChar(80)
+  apellidos                                              String                       @db.VarChar(80)
+  fecha_nacimiento                                       DateTime?                    @db.Date
+  correo                                                 String?                      @unique(map: "uq_empleado_correo") @db.VarChar(120)
+  telefono                                               String?                      @db.VarChar(25)
+  fecha_ingreso                                          DateTime                     @db.Date
+  fecha_egreso                                           DateTime?                    @db.Date
+  estado                                                 estado_empleado_enum         @default(ACTIVO)
+  analisis_puesto_analisis_puesto_id_analistaToempleado  analisis_puesto[]            @relation("analisis_puesto_id_analistaToempleado")
+  analisis_puesto_analisis_puesto_id_aprobadorToempleado analisis_puesto[]            @relation("analisis_puesto_id_aprobadorToempleado")
+  bitacora_actualizacion                                 bitacora_actualizacion[]
+  candidato                                              candidato[]
+  empleado_competencia                                   empleado_competencia[]
+  evaluacion_desempeno                                   evaluacion_desempeno[]
+  fuente_analisis                                        fuente_analisis[]
+  ocupacion_puesto                                       ocupacion_puesto[]
+  participacion_capacitacion                             participacion_capacitacion[]
+  usuario                                                usuario?
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model empleado_competencia {
+  id_empleado      Int
+  id_competencia   Int
+  nivel_actual     Int         @db.SmallInt
+  fecha_evaluacion DateTime    @db.Date
+  competencia      competencia @relation(fields: [id_competencia], references: [id_competencia], map: "fk_ec_competencia")
+  empleado         empleado    @relation(fields: [id_empleado], references: [id_empleado], onDelete: Cascade, map: "fk_ec_empleado")
+
+  @@id([id_empleado, id_competencia], map: "pk_empleado_competencia")
+  @@index([id_competencia], map: "ix_ec_competencia")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model equipo_trabajo {
+  id_equipo     Int              @id(map: "pk_equipo_trabajo") @default(autoincrement())
+  nombre        String           @unique(map: "uq_equipo_nombre") @db.VarChar(100)
+  tipo_equipo   tipo_equipo_enum
+  puesto_equipo puesto_equipo[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model estandar_desempeno {
+  id_estandar        Int                  @id(map: "pk_estandar_desempeno") @default(autoincrement())
+  id_puesto          Int
+  descripcion        String               @db.VarChar(400)
+  indicador          String?              @db.VarChar(150)
+  meta               String?              @db.VarChar(100)
+  ponderacion        Decimal?             @db.Decimal(5, 2)
+  puesto             puesto               @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_estandar_puesto")
+  evaluacion_detalle evaluacion_detalle[]
+
+  @@index([id_puesto], map: "ix_estandar_puesto")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model evaluacion_desempeno {
+  id_evaluacion       Int                  @id(map: "pk_evaluacion_desempeno") @default(autoincrement())
+  id_ocupacion        Int
+  id_evaluador        Int
+  periodo             String               @db.Char(7)
+  tipo_revision       tipo_revision_enum
+  fecha_evaluacion    DateTime             @db.Date
+  calificacion_global Decimal?             @db.Decimal(5, 2)
+  comentarios         String?
+  empleado            empleado             @relation(fields: [id_evaluador], references: [id_empleado], map: "fk_eval_evaluador")
+  ocupacion_puesto    ocupacion_puesto     @relation(fields: [id_ocupacion], references: [id_ocupacion], map: "fk_eval_ocupacion")
+  evaluacion_detalle  evaluacion_detalle[]
+
+  @@unique([id_ocupacion, periodo, tipo_revision], map: "uq_evaluacion")
+  @@index([id_evaluador], map: "ix_eval_evaluador")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model evaluacion_detalle {
+  id_evaluacion        Int
+  id_estandar          Int
+  calificacion         Int                  @db.SmallInt
+  observacion          String?              @db.VarChar(300)
+  estandar_desempeno   estandar_desempeno   @relation(fields: [id_estandar], references: [id_estandar], map: "fk_eval_det_estandar")
+  evaluacion_desempeno evaluacion_desempeno @relation(fields: [id_evaluacion], references: [id_evaluacion], onDelete: Cascade, map: "fk_eval_det_evaluacion")
+
+  @@id([id_evaluacion, id_estandar], map: "pk_evaluacion_detalle")
+  @@index([id_estandar], map: "ix_eval_det_estandar")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model fuente_analisis {
+  id_fuente          Int                @id(map: "pk_fuente_analisis") @default(autoincrement())
+  id_analisis        Int
+  id_metodo          Int                @db.SmallInt
+  tipo_fuente        tipo_fuente_enum
+  id_empleado_fuente Int?
+  fecha_aplicacion   DateTime           @db.Date
+  resumen            String?
+  analisis_puesto    analisis_puesto    @relation(fields: [id_analisis], references: [id_analisis], onDelete: Cascade, map: "fk_fuente_analisis")
+  empleado           empleado?          @relation(fields: [id_empleado_fuente], references: [id_empleado], onDelete: Restrict, map: "fk_fuente_empleado")
+  metodo_recoleccion metodo_recoleccion @relation(fields: [id_metodo], references: [id_metodo], map: "fk_fuente_metodo")
+
+  @@index([id_analisis], map: "ix_fuente_analisis")
+  @@index([id_empleado_fuente], map: "ix_fuente_empleado")
+  @@index([id_metodo], map: "ix_fuente_metodo")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model historial_postulacion {
+  id_historial       Int                         @id(map: "pk_historial_postulacion") @default(autoincrement())
+  id_postulacion     Int
+  resultado_anterior resultado_postulacion_enum?
+  resultado_nuevo    resultado_postulacion_enum
+  comentario         String?                     @db.VarChar(500)
+  id_usuario         Int?
+  fecha              DateTime                    @default(now()) @db.Timestamp(0)
+  postulacion        postulacion                 @relation(fields: [id_postulacion], references: [id_postulacion], onDelete: Cascade, map: "fk_historial_postulacion")
+  usuario            usuario?                    @relation(fields: [id_usuario], references: [id_usuario], map: "fk_historial_usuario")
+
+  @@index([id_postulacion], map: "ix_historial_postulacion")
+  @@index([id_usuario], map: "ix_historial_usuario")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model institucion {
+  id_institucion      Int                   @id(map: "pk_institucion") @default(autoincrement())
+  nombre              String                @db.VarChar(150)
+  siglas              String                @unique(map: "uq_institucion_siglas") @db.VarChar(20)
+  mision              String?
+  vision              String?
+  pais                String?               @db.VarChar(60)
+  manual_organizacion manual_organizacion[]
+  unidad_organizativa unidad_organizativa[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model institucion_externa {
+  id_institucion_externa Int                           @id(map: "pk_institucion_externa") @default(autoincrement())
+  nombre                 String                        @unique(map: "uq_institucion_externa_nombre") @db.VarChar(150)
+  tipo                   tipo_institucion_externa_enum @default(PUBLICA)
+  relacion_externa       relacion_externa[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model lineamiento_manual {
+  id_lineamiento      Int                   @id(map: "pk_lineamiento") @default(autoincrement())
+  id_manual           Int
+  tipo_lineamiento    tipo_lineamiento_enum
+  numero              Int                   @db.SmallInt
+  descripcion         String
+  manual_organizacion manual_organizacion   @relation(fields: [id_manual], references: [id_manual], onDelete: Cascade, map: "fk_lineamiento_manual")
+
+  @@unique([id_manual, tipo_lineamiento, numero], map: "uq_lineamiento")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model manual_organizacion {
+  id_manual                                                                      Int                      @id(map: "pk_manual") @default(autoincrement())
+  id_institucion                                                                 Int
+  id_unidad_alcance                                                              Int
+  id_unidad_elaboro                                                              Int
+  titulo                                                                         String                   @db.VarChar(250)
+  version                                                                        String                   @default("1.0") @db.VarChar(10)
+  fecha_elaboracion                                                              DateTime                 @db.Date
+  fecha_aprobacion                                                               DateTime?                @db.Date
+  enfoque                                                                        String                   @default("Competencias Profesionales") @db.VarChar(100)
+  introduccion                                                                   String?
+  estado                                                                         estado_manual_enum       @default(BORRADOR)
+  bitacora_actualizacion                                                         bitacora_actualizacion[]
+  lineamiento_manual                                                             lineamiento_manual[]
+  institucion                                                                    institucion              @relation(fields: [id_institucion], references: [id_institucion], map: "fk_manual_institucion")
+  unidad_organizativa_manual_organizacion_id_unidad_alcanceTounidad_organizativa unidad_organizativa      @relation("manual_organizacion_id_unidad_alcanceTounidad_organizativa", fields: [id_unidad_alcance], references: [id_unidad], map: "fk_manual_unidad_alcance")
+  unidad_organizativa_manual_organizacion_id_unidad_elaboroTounidad_organizativa unidad_organizativa      @relation("manual_organizacion_id_unidad_elaboroTounidad_organizativa", fields: [id_unidad_elaboro], references: [id_unidad], map: "fk_manual_unidad_elaboro")
+  puesto                                                                         puesto[]
+
+  @@unique([id_unidad_alcance, version], map: "uq_manual_version")
+  @@index([id_institucion], map: "ix_manual_institucion")
+  @@index([id_unidad_elaboro], map: "ix_manual_unidad_elaboro")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model metodo_recoleccion {
+  id_metodo       Int               @id(map: "pk_metodo_recoleccion") @default(autoincrement()) @db.SmallInt
+  nombre          String            @unique(map: "uq_metodo_nombre") @db.VarChar(50)
+  descripcion     String?           @db.VarChar(250)
+  fuente_analisis fuente_analisis[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model modulo {
+  id_modulo   Int       @id(map: "pk_modulo") @default(autoincrement()) @db.SmallInt
+  codigo      String    @unique(map: "uq_modulo_codigo") @db.VarChar(40)
+  nombre      String    @db.VarChar(80)
+  descripcion String?   @db.VarChar(250)
+  ruta        String    @unique(map: "uq_modulo_ruta") @db.VarChar(120)
+  icono       String?   @db.VarChar(40)
+  orden       Int       @db.SmallInt
+  permiso     permiso[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model nivel_educativo {
+  id_nivel_educativo  Int                   @id(map: "pk_nivel_educativo") @default(autoincrement()) @db.SmallInt
+  nombre              String                @unique(map: "uq_nivel_educativo_nombre") @db.VarChar(60)
+  orden               Int                   @unique(map: "uq_nivel_educativo_orden") @db.SmallInt
+  candidato           candidato[]
+  candidato_formacion candidato_formacion[]
+  requisito_educacion requisito_educacion[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model nivel_jerarquico {
+  id_nivel Int      @id(map: "pk_nivel_jerarquico") @default(autoincrement()) @db.SmallInt
+  nombre   String   @unique(map: "uq_nivel_nombre") @db.VarChar(50)
+  orden    Int      @unique(map: "uq_nivel_orden") @db.SmallInt
+  puesto   puesto[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model ocupacion_puesto {
+  id_ocupacion         Int                    @id(map: "pk_ocupacion_puesto") @default(autoincrement())
+  id_empleado          Int
+  id_puesto            Int
+  fecha_inicio         DateTime               @db.Date
+  fecha_fin            DateTime?              @db.Date
+  motivo_movimiento    motivo_movimiento_enum @default(INGRESO)
+  salario_asignado     Decimal?               @db.Decimal(12, 2)
+  evaluacion_desempeno evaluacion_desempeno[]
+  empleado             empleado               @relation(fields: [id_empleado], references: [id_empleado], map: "fk_ocupacion_empleado")
+  puesto               puesto                 @relation(fields: [id_puesto], references: [id_puesto], map: "fk_ocupacion_puesto")
+
+  @@unique([id_empleado, id_puesto, fecha_inicio], map: "uq_ocupacion")
+  @@index([id_puesto], map: "ix_ocupacion_puesto")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model palabra_clave_puesto {
+  id_palabra_clave Int     @id(map: "pk_palabra_clave_puesto") @default(autoincrement())
+  id_puesto        Int
+  termino          String  @db.VarChar(80)
+  sinonimos        String? @db.VarChar(300)
+  peso             Int     @default(5) @db.SmallInt
+  es_excluyente    Boolean @default(false)
+  puesto           puesto  @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_palabra_clave_puesto")
+
+  @@unique([id_puesto, termino], map: "uq_palabra_clave")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model participacion_capacitacion {
+  id_capacitacion Int
+  id_empleado     Int
+  asistencia_pct  Int?         @db.SmallInt
+  calificacion    Decimal?     @db.Decimal(4, 2)
+  aprobado        Boolean?
+  capacitacion    capacitacion @relation(fields: [id_capacitacion], references: [id_capacitacion], onDelete: Cascade, map: "fk_part_capacitacion")
+  empleado        empleado     @relation(fields: [id_empleado], references: [id_empleado], onDelete: Cascade, map: "fk_part_empleado")
+
+  @@id([id_capacitacion, id_empleado], map: "pk_participacion")
+  @@index([id_empleado], map: "ix_part_empleado")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model permiso {
+  id_permiso      Int               @id(map: "pk_permiso") @default(autoincrement())
+  codigo          String            @unique(map: "uq_permiso_codigo") @db.VarChar(120)
+  tipo            tipo_permiso_enum
+  nombre          String            @db.VarChar(150)
+  id_modulo       Int?              @db.SmallInt
+  nombre_tabla    String?           @db.VarChar(63)
+  modulo          modulo?           @relation(fields: [id_modulo], references: [id_modulo], onDelete: Cascade, map: "fk_permiso_modulo")
+  rol_permiso     rol_permiso[]
+  usuario_permiso usuario_permiso[]
+
+  @@index([id_modulo], map: "ix_permiso_modulo")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model ponderacion_postulacion {
+  id_postulacion         Int         @id(map: "pk_ponderacion_postulacion")
+  puntaje_educacion      Decimal?    @db.Decimal(5, 2)
+  puntaje_experiencia    Decimal?    @db.Decimal(5, 2)
+  puntaje_competencias   Decimal?    @db.Decimal(5, 2)
+  puntaje_palabras_clave Decimal?    @db.Decimal(5, 2)
+  puntaje_cuestionario   Decimal?    @db.Decimal(5, 2)
+  puntaje_total          Decimal     @db.Decimal(5, 2)
+  cumple_excluyentes     Boolean
+  motivos_descarte       String?
+  palabras_encontradas   String?
+  fecha_calculo          DateTime    @default(now()) @db.Timestamp(0)
+  version_algoritmo      String      @default("1.0") @db.VarChar(10)
+  postulacion            postulacion @relation(fields: [id_postulacion], references: [id_postulacion], onDelete: Cascade, map: "fk_ponderacion_postulacion")
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model postulacion {
+  id_postulacion          Int                        @id(map: "pk_postulacion") @default(autoincrement())
+  id_vacante              Int
+  id_candidato            Int
+  fecha_postulacion       DateTime                   @db.Date
+  puntaje_seleccion       Decimal?                   @db.Decimal(5, 2)
+  resultado               resultado_postulacion_enum @default(EN_PROCESO)
+  documento_candidato     documento_candidato[]
+  historial_postulacion   historial_postulacion[]
+  ponderacion_postulacion ponderacion_postulacion?
+  candidato               candidato                  @relation(fields: [id_candidato], references: [id_candidato], map: "fk_postulacion_candidato")
+  vacante                 vacante                    @relation(fields: [id_vacante], references: [id_vacante], onDelete: Cascade, map: "fk_postulacion_vacante")
+  respuesta_postulacion   respuesta_postulacion[]
+
+  @@unique([id_vacante, id_candidato], map: "uq_postulacion")
+  @@index([id_candidato], map: "ix_postulacion_candidato")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model pregunta_vacante {
+  id_pregunta           Int                     @id(map: "pk_pregunta_vacante") @default(autoincrement())
+  id_vacante            Int
+  orden                 Int                     @db.SmallInt
+  texto                 String                  @db.VarChar(300)
+  tipo                  tipo_pregunta_enum
+  respuesta_esperada    String?                 @db.VarChar(100)
+  es_excluyente         Boolean                 @default(false)
+  peso                  Int                     @default(1) @db.SmallInt
+  vacante               vacante                 @relation(fields: [id_vacante], references: [id_vacante], onDelete: Cascade, map: "fk_pregunta_vacante")
+  respuesta_postulacion respuesta_postulacion[]
+
+  @@unique([id_vacante, orden], map: "uq_pregunta_orden")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model puesto {
+  id_puesto                                                       Int                      @id(map: "pk_puesto") @default(autoincrement())
+  id_manual                                                       Int
+  id_unidad                                                       Int
+  id_puesto_superior                                              Int?
+  id_nivel                                                        Int                      @db.SmallInt
+  id_rango                                                        Int?                     @db.SmallInt
+  id_tipo_contrato                                                Int?                     @db.SmallInt
+  codigo                                                          String                   @unique(map: "uq_puesto_codigo") @db.VarChar(20)
+  numero_en_manual                                                Int                      @db.SmallInt
+  denominacion                                                    String                   @db.VarChar(150)
+  proposito                                                       String
+  plazas_autorizadas                                              Int                      @default(1) @db.SmallInt
+  localizacion_fisica                                             String?                  @db.VarChar(150)
+  turno                                                           turno_enum?
+  fecha_actualizacion                                             DateTime                 @db.Date
+  analisis_puesto                                                 analisis_puesto[]
+  autoridad_puesto                                                autoridad_puesto[]
+  bitacora_actualizacion                                          bitacora_actualizacion[]
+  condicion_trabajo                                               condicion_trabajo[]
+  criterio_ponderacion                                            criterio_ponderacion[]
+  estandar_desempeno                                              estandar_desempeno[]
+  ocupacion_puesto                                                ocupacion_puesto[]
+  palabra_clave_puesto                                            palabra_clave_puesto[]
+  manual_organizacion                                             manual_organizacion      @relation(fields: [id_manual], references: [id_manual], map: "fk_puesto_manual")
+  nivel_jerarquico                                                nivel_jerarquico         @relation(fields: [id_nivel], references: [id_nivel], map: "fk_puesto_nivel")
+  rango_salarial                                                  rango_salarial?          @relation(fields: [id_rango], references: [id_rango], map: "fk_puesto_rango")
+  puesto                                                          puesto?                  @relation("puestoTopuesto", fields: [id_puesto_superior], references: [id_puesto], map: "fk_puesto_superior")
+  other_puesto                                                    puesto[]                 @relation("puestoTopuesto")
+  tipo_contrato                                                   tipo_contrato?           @relation(fields: [id_tipo_contrato], references: [id_tipo_contrato], map: "fk_puesto_tipo_contrato")
+  unidad_organizativa                                             unidad_organizativa      @relation(fields: [id_unidad], references: [id_unidad], map: "fk_puesto_unidad")
+  puesto_competencia                                              puesto_competencia[]
+  puesto_equipo                                                   puesto_equipo[]
+  relacion_externa                                                relacion_externa[]
+  relacion_interna_relacion_interna_id_puestoTopuesto             relacion_interna[]       @relation("relacion_interna_id_puestoTopuesto")
+  relacion_interna_relacion_interna_id_puesto_relacionadoTopuesto relacion_interna[]       @relation("relacion_interna_id_puesto_relacionadoTopuesto")
+  requisito_educacion                                             requisito_educacion[]
+  requisito_experiencia                                           requisito_experiencia[]
+  responsabilidad_puesto                                          responsabilidad_puesto[]
+  riesgo_puesto                                                   riesgo_puesto[]
+  unidad_competencia                                              unidad_competencia[]
+  vacante                                                         vacante[]
+
+  @@unique([id_manual, numero_en_manual], map: "uq_puesto_numero")
+  @@index([id_nivel], map: "ix_puesto_nivel")
+  @@index([id_rango], map: "ix_puesto_rango")
+  @@index([id_puesto_superior], map: "ix_puesto_superior")
+  @@index([id_tipo_contrato], map: "ix_puesto_tipo_contrato")
+  @@index([id_unidad], map: "ix_puesto_unidad")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model puesto_competencia {
+  id_puesto        Int
+  id_competencia   Int
+  nivel_requerido  Int         @default(3) @db.SmallInt
+  es_indispensable Boolean     @default(true)
+  competencia      competencia @relation(fields: [id_competencia], references: [id_competencia], map: "fk_pc_competencia")
+  puesto           puesto      @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_pc_puesto")
+
+  @@id([id_puesto, id_competencia], map: "pk_puesto_competencia")
+  @@index([id_competencia], map: "ix_pc_competencia")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model puesto_equipo {
+  id_puesto      Int
+  id_equipo      Int
+  cantidad       Int            @default(1) @db.SmallInt
+  equipo_trabajo equipo_trabajo @relation(fields: [id_equipo], references: [id_equipo], map: "fk_pe_equipo")
+  puesto         puesto         @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_pe_puesto")
+
+  @@id([id_puesto, id_equipo], map: "pk_puesto_equipo")
+  @@index([id_equipo], map: "ix_pe_equipo")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model rango_salarial {
+  id_rango       Int      @id(map: "pk_rango_salarial") @default(autoincrement()) @db.SmallInt
+  nombre         String   @unique(map: "uq_rango_nombre") @db.VarChar(50)
+  salario_minimo Decimal  @db.Decimal(12, 2)
+  salario_maximo Decimal  @db.Decimal(12, 2)
+  moneda         String   @default("USD") @db.Char(3)
+  puesto         puesto[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model relacion_externa {
+  id_relacion_externa    Int                 @id(map: "pk_relacion_externa") @default(autoincrement())
+  id_puesto              Int
+  id_institucion_externa Int
+  proposito              String              @db.VarChar(300)
+  institucion_externa    institucion_externa @relation(fields: [id_institucion_externa], references: [id_institucion_externa], map: "fk_rel_ext_institucion")
+  puesto                 puesto              @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_rel_ext_puesto")
+
+  @@unique([id_puesto, id_institucion_externa], map: "uq_relacion_externa")
+  @@index([id_institucion_externa], map: "ix_rel_ext_institucion")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model relacion_interna {
+  id_relacion_interna                                   Int                  @id(map: "pk_relacion_interna") @default(autoincrement())
+  id_puesto                                             Int
+  id_puesto_relacionado                                 Int?
+  id_unidad_relacionada                                 Int?
+  descripcion_contraparte                               String?              @db.VarChar(200)
+  proposito                                             String               @db.VarChar(300)
+  puesto_relacion_interna_id_puestoTopuesto             puesto               @relation("relacion_interna_id_puestoTopuesto", fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_rel_int_puesto")
+  puesto_relacion_interna_id_puesto_relacionadoTopuesto puesto?              @relation("relacion_interna_id_puesto_relacionadoTopuesto", fields: [id_puesto_relacionado], references: [id_puesto], map: "fk_rel_int_puesto_rel")
+  unidad_organizativa                                   unidad_organizativa? @relation(fields: [id_unidad_relacionada], references: [id_unidad], map: "fk_rel_int_unidad_rel")
+
+  @@index([id_puesto], map: "ix_rel_int_puesto")
+  @@index([id_puesto_relacionado], map: "ix_rel_int_puesto_rel")
+  @@index([id_unidad_relacionada], map: "ix_rel_int_unidad_rel")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model requisito_educacion {
+  id_requisito_educacion Int             @id(map: "pk_requisito_educacion") @default(autoincrement())
+  id_puesto              Int
+  id_nivel_educativo     Int             @db.SmallInt
+  descripcion            String          @db.VarChar(300)
+  es_obligatorio         Boolean         @default(true)
+  nivel_educativo        nivel_educativo @relation(fields: [id_nivel_educativo], references: [id_nivel_educativo], map: "fk_req_edu_nivel")
+  puesto                 puesto          @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_req_edu_puesto")
+
+  @@index([id_nivel_educativo], map: "ix_req_edu_nivel")
+  @@index([id_puesto], map: "ix_req_edu_puesto")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model requisito_experiencia {
+  id_requisito_experiencia Int    @id(map: "pk_requisito_experiencia") @default(autoincrement())
+  id_puesto                Int
+  anios_minimos            Int    @db.SmallInt
+  descripcion              String @db.VarChar(300)
+  puesto                   puesto @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_req_exp_puesto")
+
+  @@index([id_puesto], map: "ix_req_exp_puesto")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model responsabilidad_puesto {
+  id_responsabilidad   Int                       @id(map: "pk_responsabilidad") @default(autoincrement())
+  id_puesto            Int
+  tipo_responsabilidad tipo_responsabilidad_enum
+  descripcion          String                    @db.VarChar(300)
+  puesto               puesto                    @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_responsabilidad_puesto")
+
+  @@index([id_puesto], map: "ix_responsabilidad_puesto")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model respuesta_postulacion {
+  id_postulacion   Int
+  id_pregunta      Int
+  respuesta        String           @db.VarChar(500)
+  postulacion      postulacion      @relation(fields: [id_postulacion], references: [id_postulacion], onDelete: Cascade, map: "fk_respuesta_postulacion")
+  pregunta_vacante pregunta_vacante @relation(fields: [id_pregunta], references: [id_pregunta], onDelete: Cascade, map: "fk_respuesta_pregunta")
+
+  @@id([id_postulacion, id_pregunta], map: "pk_respuesta_postulacion")
+  @@index([id_pregunta], map: "ix_respuesta_pregunta")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model riesgo_puesto {
+  id_riesgo      Int         @id(map: "pk_riesgo_puesto") @default(autoincrement())
+  id_puesto      Int
+  id_tipo_riesgo Int         @db.SmallInt
+  motivo         String      @db.VarChar(300)
+  consecuencia   String      @db.VarChar(300)
+  puesto         puesto      @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_riesgo_puesto")
+  tipo_riesgo    tipo_riesgo @relation(fields: [id_tipo_riesgo], references: [id_tipo_riesgo], map: "fk_riesgo_tipo")
+
+  @@index([id_puesto], map: "ix_riesgo_puesto")
+  @@index([id_tipo_riesgo], map: "ix_riesgo_tipo")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model rol {
+  id_rol      Int           @id(map: "pk_rol") @default(autoincrement()) @db.SmallInt
+  nombre      String        @unique(map: "uq_rol_nombre") @db.VarChar(60)
+  descripcion String?       @db.VarChar(250)
+  es_sistema  Boolean       @default(false)
+  rol_permiso rol_permiso[]
+  usuario_rol usuario_rol[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+model rol_permiso {
+  id_rol     Int     @db.SmallInt
+  id_permiso Int
+  permiso    permiso @relation(fields: [id_permiso], references: [id_permiso], onDelete: Cascade, map: "fk_rp_permiso")
+  rol        rol     @relation(fields: [id_rol], references: [id_rol], onDelete: Cascade, map: "fk_rp_rol")
+
+  @@id([id_rol, id_permiso], map: "pk_rol_permiso")
+  @@index([id_permiso], map: "ix_rp_permiso")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model sesion_usuario {
+  id_sesion        String   @id(map: "pk_sesion_usuario") @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id_usuario       Int
+  fecha_inicio     DateTime @default(now()) @db.Timestamp(0)
+  fecha_expiracion DateTime @db.Timestamp(0)
+  direccion_ip     String?  @db.VarChar(45)
+  agente_usuario   String?  @db.VarChar(300)
+  revocada         Boolean  @default(false)
+  usuario          usuario  @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade, map: "fk_sesion_usuario")
+
+  @@index([id_usuario], map: "ix_sesion_usuario")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model tipo_contrato {
+  id_tipo_contrato Int      @id(map: "pk_tipo_contrato") @default(autoincrement()) @db.SmallInt
+  nombre           String   @unique(map: "uq_tipo_contrato_nombre") @db.VarChar(50)
+  descripcion      String?  @db.VarChar(200)
+  puesto           puesto[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model tipo_riesgo {
+  id_tipo_riesgo Int             @id(map: "pk_tipo_riesgo") @default(autoincrement()) @db.SmallInt
+  nombre         String          @unique(map: "uq_tipo_riesgo_nombre") @db.VarChar(40)
+  riesgo_puesto  riesgo_puesto[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model unidad_competencia {
+  id_unidad_competencia Int                    @id(map: "pk_unidad_competencia") @default(autoincrement())
+  id_puesto             Int
+  numeral               String                 @db.VarChar(6)
+  descripcion           String
+  elemento_competencia  elemento_competencia[]
+  puesto                puesto                 @relation(fields: [id_puesto], references: [id_puesto], onDelete: Cascade, map: "fk_unidad_comp_puesto")
+
+  @@unique([id_puesto, numeral], map: "uq_unidad_competencia")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model unidad_organizativa {
+  id_unidad                                                                      Int                   @id(map: "pk_unidad_organizativa") @default(autoincrement())
+  id_institucion                                                                 Int
+  id_unidad_padre                                                                Int?
+  codigo                                                                         String                @unique(map: "uq_unidad_codigo") @db.VarChar(15)
+  nombre                                                                         String                @db.VarChar(150)
+  tipo_unidad                                                                    tipo_unidad_enum
+  activa                                                                         Boolean               @default(true)
+  manual_organizacion_manual_organizacion_id_unidad_alcanceTounidad_organizativa manual_organizacion[] @relation("manual_organizacion_id_unidad_alcanceTounidad_organizativa")
+  manual_organizacion_manual_organizacion_id_unidad_elaboroTounidad_organizativa manual_organizacion[] @relation("manual_organizacion_id_unidad_elaboroTounidad_organizativa")
+  puesto                                                                         puesto[]
+  relacion_interna                                                               relacion_interna[]
+  institucion                                                                    institucion           @relation(fields: [id_institucion], references: [id_institucion], map: "fk_unidad_institucion")
+  unidad_organizativa                                                            unidad_organizativa?  @relation("unidad_organizativaTounidad_organizativa", fields: [id_unidad_padre], references: [id_unidad], onDelete: Restrict, map: "fk_unidad_padre")
+  other_unidad_organizativa                                                      unidad_organizativa[] @relation("unidad_organizativaTounidad_organizativa")
+
+  @@unique([id_institucion, nombre], map: "uq_unidad_nombre")
+  @@index([id_unidad_padre], map: "ix_unidad_padre")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model usuario {
+  id_usuario            Int                     @id(map: "pk_usuario") @default(autoincrement())
+  correo                String                  @unique(map: "uq_usuario_correo") @db.VarChar(120)
+  nombre_completo       String                  @db.VarChar(150)
+  hash_contrasena       String                  @db.VarChar(100)
+  es_superusuario       Boolean                 @default(false)
+  activo                Boolean                 @default(true)
+  id_empleado           Int?                    @unique(map: "uq_usuario_empleado")
+  intentos_fallidos     Int                     @default(0) @db.SmallInt
+  bloqueado_hasta       DateTime?               @db.Timestamp(0)
+  ultimo_acceso         DateTime?               @db.Timestamp(0)
+  fecha_creacion        DateTime                @default(now()) @db.Timestamp(0)
+  fecha_actualizacion   DateTime                @default(now()) @db.Timestamp(0)
+  auditoria             auditoria[]
+  documento_candidato   documento_candidato[]
+  historial_postulacion historial_postulacion[]
+  sesion_usuario        sesion_usuario[]
+  empleado              empleado?               @relation(fields: [id_empleado], references: [id_empleado], map: "fk_usuario_empleado")
+  usuario_permiso       usuario_permiso[]
+  usuario_rol           usuario_rol[]
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model usuario_permiso {
+  id_usuario       Int
+  id_permiso       Int
+  concedido        Boolean  @default(true)
+  fecha_asignacion DateTime @default(now()) @db.Timestamp(0)
+  permiso          permiso  @relation(fields: [id_permiso], references: [id_permiso], onDelete: Cascade, map: "fk_up_permiso")
+  usuario          usuario  @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade, map: "fk_up_usuario")
+
+  @@id([id_usuario, id_permiso], map: "pk_usuario_permiso")
+  @@index([id_permiso], map: "ix_up_permiso")
+  @@schema("gestion_puestos_rnpn")
+}
+
+model usuario_rol {
+  id_usuario       Int
+  id_rol           Int      @db.SmallInt
+  fecha_asignacion DateTime @default(now()) @db.Timestamp(0)
+  rol              rol      @relation(fields: [id_rol], references: [id_rol], onDelete: Cascade, map: "fk_ur_rol")
+  usuario          usuario  @relation(fields: [id_usuario], references: [id_usuario], onDelete: Cascade, map: "fk_ur_usuario")
+
+  @@id([id_usuario, id_rol], map: "pk_usuario_rol")
+  @@index([id_rol], map: "ix_ur_rol")
+  @@schema("gestion_puestos_rnpn")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model or at least one of its fields has comments in the database, and requires an additional setup for migrations: Read more: https://pris.ly/d/database-comments
+model vacante {
+  id_vacante         Int                     @id(map: "pk_vacante") @default(autoincrement())
+  id_puesto          Int
+  fecha_apertura     DateTime                @db.Date
+  fecha_cierre       DateTime?               @db.Date
+  cantidad           Int                     @default(1) @db.SmallInt
+  tipo_reclutamiento tipo_reclutamiento_enum
+  estado             estado_vacante_enum     @default(ABIERTA)
+  postulacion        postulacion[]
+  pregunta_vacante   pregunta_vacante[]
+  puesto             puesto                  @relation(fields: [id_puesto], references: [id_puesto], map: "fk_vacante_puesto")
+
+  @@index([id_puesto], map: "ix_vacante_puesto")
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum ambiente_enum {
+  OFICINA
+  CAMPO
+  FUERA_INSTITUCION
+  CENTRO_COMPUTO
+  OTRO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum categoria_competencia_enum {
+  CONOCIMIENTO
+  HABILIDAD
+  ACTITUD
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum criterio_ponderacion_enum {
+  EDUCACION
+  EXPERIENCIA
+  COMPETENCIAS
+  PALABRAS_CLAVE
+  CUESTIONARIO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum disponibilidad_enum {
+  INMEDIATA
+  QUINCE_DIAS
+  TREINTA_DIAS
+  A_CONVENIR
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum estado_analisis_enum {
+  PLANIFICADO
+  EN_CURSO
+  FINALIZADO
+  APROBADO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum estado_empleado_enum {
+  ACTIVO
+  LICENCIA
+  SUSPENDIDO
+  BAJA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum estado_manual_enum {
+  BORRADOR
+  APROBADO
+  VIGENTE
+  DEROGADO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum estado_vacante_enum {
+  ABIERTA
+  EN_SELECCION
+  CUBIERTA
+  CANCELADA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum frecuencia_enum {
+  DIARIA
+  SEMANAL
+  MENSUAL
+  TRIMESTRAL
+  ANUAL
+  EVENTUAL
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum modalidad_enum {
+  PRESENCIAL
+  VIRTUAL
+  MIXTA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum motivo_movimiento_enum {
+  INGRESO
+  PROMOCION
+  TRASLADO
+  REUBICACION
+  INTERINO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum origen_candidato_enum {
+  FORMULARIO
+  CARGA_CV
+  CARGA_INTERNA
+  EMPLEADO_INTERNO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum origen_competencia_enum {
+  DECLARADA
+  EXTRAIDA_CV
+  EVALUADA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum resultado_postulacion_enum {
+  EN_PROCESO
+  PRESELECCIONADO
+  SELECCIONADO
+  RECHAZADO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_autoridad_enum {
+  DECISION
+  APROBACION
+  FIRMA
+  SUPERVISION
+  ASESORIA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_competencia_enum {
+  GENERICA
+  ESPECIFICA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_documento_enum {
+  CV
+  CERTIFICADO
+  CARTA_PRESENTACION
+  OTRO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_equipo_enum {
+  HARDWARE
+  SOFTWARE
+  HERRAMIENTA
+  MOBILIARIO
+  VEHICULO
+  OTRO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_fuente_enum {
+  EMPLEADO
+  SUPERVISOR
+  REGISTRO
+  DOCUMENTO
+  EXPERTO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_institucion_externa_enum {
+  PUBLICA
+  PRIVADA
+  INTERNACIONAL
+  OTRA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_lineamiento_enum {
+  OBJETIVO
+  POLITICA
+  NORMATIVA
+  DISPOSICION_FINAL
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_permiso_enum {
+  MODULO
+  ACCION
+  TABLA_LECTURA
+  TABLA_ESCRITURA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_pregunta_enum {
+  SI_NO
+  NUMERO
+  TEXTO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_reclutamiento_enum {
+  INTERNO
+  EXTERNO
+  MIXTO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_responsabilidad_enum {
+  MANEJO_PERSONAL
+  EQUIPO_TRABAJO
+  MANEJO_INFORMACION
+  VALORES
+  OTRA
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_revision_enum {
+  INFORMAL_SEMESTRAL
+  FORMAL_ANUAL
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum tipo_unidad_enum {
+  PRESIDENCIA
+  DIRECCION
+  UNIDAD
+  AREA
+  DEPARTAMENTO
+
+  @@schema("gestion_puestos_rnpn")
+}
+
+enum turno_enum {
+  MATUTINO
+  VESPERTINO
+  NOCTURNO
+  MIXTO
+  ROTATIVO
+
+  @@schema("gestion_puestos_rnpn")
+}
