@@ -23,8 +23,19 @@ function crearCliente(): PrismaClient {
   return new PrismaClient({ adapter });
 }
 
-export const prisma = globalForPrisma.prisma ?? crearCliente();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.prisma = prisma;
+function cliente(): PrismaClient {
+  globalForPrisma.prisma ??= crearCliente();
+  return globalForPrisma.prisma;
 }
+
+/**
+ * Cliente de Prisma compartido. Se crea recién en el primer uso, así el build
+ * de Next.js (que importa las páginas para analizarlas) no necesita la base.
+ */
+export const prisma = new Proxy({} as PrismaClient, {
+  get(_objetivo, propiedad) {
+    const instancia = cliente();
+    const valor = Reflect.get(instancia, propiedad, instancia);
+    return typeof valor === "function" ? valor.bind(instancia) : valor;
+  },
+});
