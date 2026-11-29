@@ -26,7 +26,6 @@ for archivo in sorted((AQUI / "resultados").glob("*.json")):
         EJECUCION[r["id"]] = r
 
 COMUN = {
-    "tester": "Grupo 7",
     "fecha": "29/11/2026",
     "entorno": "Docker local (producción)",
     "sistema": "GCH Talento",
@@ -389,6 +388,27 @@ HISTORIAS = [
     ]),
 ]
 
+# Los casos se reparten en orden y en partes iguales (la diferencia es como mucho de uno)
+TESTERS = [
+    "HINOJOSA, Héctor Germán",
+    "LIQUÍN, Arnaldo Fabricio L.",
+    "PALMA, Emilce Rocío",
+    "CARRIZO, Ramón Ángel Gabriel",
+]
+TODOS = [c for _, casos in HISTORIAS for c in casos]
+_base, _resto = divmod(len(TODOS), len(TESTERS))
+DISTRIBUCION = []
+_inicio = 0
+for _n, _tester in enumerate(TESTERS):
+    _cantidad = _base + (1 if _n < _resto else 0)
+    for _c in TODOS[_inicio:_inicio + _cantidad]:
+        _c["tester"] = _tester
+    DISTRIBUCION.append((_tester, _cantidad, TODOS[_inicio]["id"], TODOS[_inicio + _cantidad - 1]["id"]))
+    _inicio += _cantidad
+
+# Columnas de la planilla (17 cm): la cuarta entra el nombre de tester más largo en una línea
+ANCHOS_CM = (3.3, 3.9, 3.6, 6.2)
+
 # ------------------------------------------------------------------ PDF
 registrar_fuentes()
 E = estilos(titulos_centrados=True)
@@ -407,14 +427,16 @@ def lista(items):
 def tabla_pdf(c):
     P = lambda t, s="celda": Paragraph(t, E[s])  # noqa: E731
     B = lambda t: Paragraph(t, E["celda_negrita"])  # noqa: E731
+    V = lambda t: Paragraph(t, E["celda_izq"])  # noqa: E731
     tipos = " &nbsp; ".join(f"{CAJA_SI if c['tipo'] == t else CAJA_NO} {t}" for t in ("Unidad", "Integridad", "Funcional", "Aceptación"))
     ok = aprobado(c)
     filas = [
-        [B("Id Caso de Prueba:"), P(c["id"]), B("Tester:"), P(COMUN["tester"])],
-        [B("Fecha:"), P(COMUN["fecha"]), B("Entorno:"), P(c.get("entorno", COMUN["entorno"]))],
-        [B("Sistema:"), P(COMUN["sistema"]), B("Base de datos:"), P(c.get("base", COMUN["base"]))],
-        [B("Versión:"), P(COMUN["version"]), B("Ciclo:"), P(COMUN["ciclo"])],
-        [B("Revisión:"), P(COMUN["revision"]), B("Pantalla/Módulo/C.Uso:"), P(c["modulo"])],
+        # Los datos cortos de la cabecera van alineados a la izquierda (justificados dejan huecos al cortar la línea)
+        [B("Id Caso de Prueba:"), V(c["id"]), B("Tester:"), V(c["tester"])],
+        [B("Fecha:"), V(COMUN["fecha"]), B("Entorno:"), V(c.get("entorno", COMUN["entorno"]))],
+        [B("Sistema:"), V(COMUN["sistema"]), B("Base de datos:"), V(c.get("base", COMUN["base"]))],
+        [B("Versión:"), V(COMUN["version"]), B("Ciclo:"), V(COMUN["ciclo"])],
+        [B("Revisión:"), V(COMUN["revision"]), B("Pantalla/Módulo/C.Uso:"), V(c["modulo"])],
         [B("Tipo de Prueba:"), P(tipos), "", ""],
         [B("Objetivo de la prueba:"), P(c["objetivo"]), "", ""],
         [P(f"<b>Prerrequisitos de la prueba:</b><br/>{lista(c['pre'])}"), "", "", ""],
@@ -424,7 +446,7 @@ def tabla_pdf(c):
         [P(f"<b>Observaciones:</b> {c['obs']}"), "", "", ""],
         [B("Resultado de la prueba:"), P(f"{CAJA_SI if ok else CAJA_NO} Aprobado &nbsp;&nbsp; {CAJA_NO if ok else CAJA_SI} No Aprobado"), "", ""],
     ]
-    t = Table(filas, colWidths=[3.6 * cm, 4.9 * cm, 3.6 * cm, 4.9 * cm])
+    t = Table(filas, colWidths=[c * cm for c in ANCHOS_CM])
     estilo = [
         ("GRID", (0, 0), (-1, -1), 0.6, colors.black),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
@@ -467,7 +489,19 @@ total = sum(len(c) for _, c in HISTORIAS)
 resumen.append(["Total", str(total), str(sum(aprobado(c) for _, cs in HISTORIAS for c in cs))])
 tabla_resumen = Table([[Paragraph(x, E["celda_negrita"] if i in (0, len(resumen) - 1) else E["celda"]) for x in f] for i, f in enumerate(resumen)], colWidths=[10 * cm, 3 * cm, 3 * cm])
 tabla_resumen.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.6, colors.black), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e2e8f0"))]))
-historia += [Paragraph("Resumen de la ejecución", E["titulo"]), tabla_resumen, PageBreak()]
+filas_dist = [["Tester", "Casos", "Desde", "Hasta"]] + [[t, str(n), a, b] for t, n, a, b in DISTRIBUCION]
+tabla_dist = Table(
+    [[Paragraph(x, E["celda_negrita"] if i == 0 else E["celda"]) for x in f] for i, f in enumerate(filas_dist)],
+    colWidths=[6.4 * cm, 1.8 * cm, 3.9 * cm, 3.9 * cm],
+)
+tabla_dist.setStyle(TableStyle([("GRID", (0, 0), (-1, -1), 0.6, colors.black), ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e2e8f0"))]))
+historia += [
+    Paragraph("Resumen de la ejecución", E["titulo"]),
+    tabla_resumen,
+    Paragraph("Distribución de casos por tester", E["titulo"]),
+    tabla_dist,
+    PageBreak(),
+]
 
 for nombre, casos in HISTORIAS:
     historia.append(Paragraph(f"US {nombre} - Casos de Pruebas:", E["titulo"]))
@@ -509,10 +543,10 @@ def casilla(p, marcada, texto):
     t.font.size = Pt(12)
 
 
-def celda(c, texto, negrita=False):
+def celda(c, texto, negrita=False, izquierda=False):
     c.text = ""
     p = c.paragraphs[0]
-    p.alignment = WD_ALIGN_PARAGRAPH.JUSTIFY
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT if izquierda else WD_ALIGN_PARAGRAPH.JUSTIFY
     r = p.add_run(texto)
     r.bold = negrita
     r.font.name = "Times New Roman"
@@ -560,6 +594,15 @@ for i, fila in enumerate(resumen):
         if i == 0:
             sombrear(tr.cell(i, j))
 
+parrafo("Distribución de casos por tester", negrita=True, tamano=14, centrado=True)
+td = documento.add_table(rows=len(filas_dist), cols=4)
+td.style = "Table Grid"
+for i, fila in enumerate(filas_dist):
+    for j, valor in enumerate(fila):
+        celda(td.cell(i, j), valor, negrita=i == 0)
+        if i == 0:
+            sombrear(td.cell(i, j))
+
 for nombre, casos in HISTORIAS:
     documento.add_page_break()
     parrafo(f"US {nombre} - Casos de Pruebas:", negrita=True, tamano=14, centrado=True)
@@ -568,7 +611,7 @@ for nombre, casos in HISTORIAS:
         t.style = "Table Grid"
         t.alignment = WD_TABLE_ALIGNMENT.CENTER
         pares = [
-            ("Id Caso de Prueba:", c["id"], "Tester:", COMUN["tester"]),
+            ("Id Caso de Prueba:", c["id"], "Tester:", c["tester"]),
             ("Fecha:", COMUN["fecha"], "Entorno:", c.get("entorno", COMUN["entorno"])),
             ("Sistema:", COMUN["sistema"], "Base de datos:", c.get("base", COMUN["base"])),
             ("Versión:", COMUN["version"], "Ciclo:", COMUN["ciclo"]),
@@ -576,9 +619,9 @@ for nombre, casos in HISTORIAS:
         ]
         for i, (a, b, x, y) in enumerate(pares):
             celda(t.cell(i, 0), a, True)
-            celda(t.cell(i, 1), b)
+            celda(t.cell(i, 1), b, izquierda=True)
             celda(t.cell(i, 2), x, True)
-            celda(t.cell(i, 3), y)
+            celda(t.cell(i, 3), y, izquierda=True)
         celda(t.cell(5, 0), "Tipo de Prueba:", True)
         tipo = t.cell(5, 1).merge(t.cell(5, 3))
         tipo.text = ""
@@ -598,7 +641,7 @@ for nombre, casos in HISTORIAS:
         casilla(res.paragraphs[0], ok, "Aprobado")
         casilla(res.paragraphs[0], not ok, "No Aprobado")
         for fila in t.rows:
-            for k, ancho in enumerate((3.6, 4.9, 3.6, 4.9)):
+            for k, ancho in enumerate(ANCHOS_CM):
                 fila.cells[k].width = Cm(ancho)
         documento.add_paragraph()
 

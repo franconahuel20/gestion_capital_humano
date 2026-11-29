@@ -29,6 +29,17 @@ Sobre ese modelo se construyó **GCH Talento**, un sistema web de gestión del c
 
 ## Puesta en marcha
 
+### Puertos
+
+| Servicio | Puerto en esta PC | Dónde se cambia | Notas |
+| --- | --- | --- | --- |
+| Aplicación | `3000` | `APP_PORT` (Docker) o `npm run dev -- -p <puerto>` | http://localhost:3000 |
+| PostgreSQL en Docker | `5440` (5432 dentro del contenedor) | `DB_PORT` | Solo escucha en `127.0.0.1`. No usa el 5432 para no chocar con un PostgreSQL instalado en la PC. |
+| pgAdmin 4 en Docker | `5050` | `PGADMIN_PORT` | Solo escucha en `127.0.0.1`. |
+| PostgreSQL instalado en la PC | `5432` (el puerto por defecto del instalador) | `DATABASE_URL` | Para la opción B con un servidor propio. |
+
+Si alguno de esos puertos ya está ocupado por otro programa o contenedor, cambiá la variable en `.env` y volvé a ejecutar `docker compose up -d`. `DB_PORT` y `PGADMIN_PORT` nunca deben ser 5432 si en la PC hay un PostgreSQL instalado.
+
 ### Opción A: todo con Docker
 
 ```bash
@@ -46,17 +57,39 @@ Al arrancar, el contenedor de la aplicación ejecuta `scripts/setup/db-setup.mjs
 
 ### Opción B: con Next.js (sin contenerizar la aplicación)
 
-Requiere Node.js 22.9 o superior.
+Requiere Node.js 22.9 o superior y una base PostgreSQL 17/18, que puede ser la de Docker o un servidor instalado en la PC. Según cuál uses, `DATABASE_URL` en `.env` queda así:
+
+| Base | `DATABASE_URL` |
+| --- | --- |
+| PostgreSQL en Docker (`docker compose up -d db`) | `postgresql://gch:<POSTGRES_PASSWORD>@localhost:5440/gestion_capital_humano` |
+| PostgreSQL instalado en la PC | `postgresql://postgres:<contraseña de postgres>@localhost:5432/gestion_capital_humano` |
+
+Con un servidor instalado, la base tiene que existir antes de prepararla (`db:setup` crea el esquema, no la base):
 
 ```bash
-cp .env.example .env
+psql -h localhost -p 5432 -U postgres -c "CREATE DATABASE gestion_capital_humano ENCODING 'UTF8' TEMPLATE template0;"
+```
+
+Después:
+
+```bash
+cp .env.example .env        # y ajustar DATABASE_URL según la tabla anterior
 npm install
-docker compose up -d db     # o usá tu propio PostgreSQL 17/18 y ajustá DATABASE_URL
+docker compose up -d db     # solo si usás la base de Docker
 npm run db:setup            # crea esquema, datos y superusuario
 npm run dev                 # http://localhost:3000
 ```
 
+Si cambiás `DATABASE_URL` con `npm run dev` en marcha, reiniciá el servidor: la conexión a la base se crea una sola vez al arrancar.
+
 Para producción local: `npm run build` y `npm start`.
+
+### Ver las tablas en pgAdmin
+
+- **pgAdmin de Docker** (http://localhost:5050): el servidor "GCH Talento (Docker)" ya está registrado y apunta a la base del contenedor.
+- **pgAdmin instalado en la PC**: registrá un servidor con host `localhost` y puerto `5440` (base de Docker, usuario `gch`) o `5432` (servidor instalado, usuario `postgres`).
+
+En ambos casos las tablas están en `gestion_capital_humano` → Schemas → `gestion_puestos_rnpn` → Tables.
 
 ### Scripts
 
@@ -73,7 +106,7 @@ Para producción local: `npm run build` y `npm start`.
 
 | Variable | Uso |
 | --- | --- |
-| `DATABASE_URL` | Conexión a PostgreSQL (modo Next.js). En Docker se arma con `POSTGRES_*`. |
+| `DATABASE_URL` | Conexión a PostgreSQL en el modo Next.js: puerto 5440 para la base de Docker o 5432 para un servidor instalado. Dentro de Docker la aplicación no la usa: se arma con `POSTGRES_*`. |
 | `AUTH_SECRET` | Clave de al menos 32 caracteres para firmar las sesiones. |
 | `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`, `SUPERADMIN_NOMBRE` | Superusuario que se crea al preparar la base. Si la contraseña contiene `$`, escribila entre comillas simples. |
 | `APP_TIMEZONE` | Zona horaria con la que se muestran fechas y horas. |

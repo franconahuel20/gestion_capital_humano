@@ -31,6 +31,7 @@ def estilos(titulos_centrados: bool = False) -> dict[str, ParagraphStyle]:
         "vineta": ParagraphStyle("vineta", fontName="TNR", fontSize=12, leading=15.5, spaceAfter=3, alignment=TA_JUSTIFY, leftIndent=18, bulletIndent=6),
         "leyenda": ParagraphStyle("leyenda", fontName="TNR-Italic", fontSize=12, leading=15, spaceBefore=3, spaceAfter=10, alignment=TA_JUSTIFY),
         "celda": ParagraphStyle("celda", fontName="TNR", fontSize=12, leading=14.5, alignment=TA_JUSTIFY),
+        "celda_izq": ParagraphStyle("celda_izq", fontName="TNR", fontSize=12, leading=14.5, alignment=TA_LEFT),
         "celda_negrita": ParagraphStyle("celda_negrita", fontName="TNR-Bold", fontSize=12, leading=14.5, alignment=TA_LEFT),
         "portada": ParagraphStyle("portada", fontName="TNR", fontSize=12, leading=16, alignment=TA_CENTER, spaceAfter=4),
         "portada_titulo": ParagraphStyle("portada_titulo", fontName="TNR-Bold", fontSize=14, leading=20, alignment=TA_CENTER, spaceAfter=10),
