@@ -28,3 +28,6 @@ Thumbs.db
 
 # Ajustes locales de herramientas
 .claude/settings.local.json
+
+# Python
+__pycache__/

@@ -1,0 +1,200 @@
+[
+  {
+    "id": "T27",
+    "nombre": "Ruta privada sin sesión redirige al login",
+    "ok": true,
+    "detalle": "/login?next=%2Fapp%2Fcandidatos"
+  },
+  {
+    "id": "T28",
+    "nombre": "Portal: lista vacantes abiertas y bloquea las cerradas",
+    "ok": true,
+    "detalle": "6 vacantes con botón Postularme"
+  },
+  {
+    "id": "T29",
+    "nombre": "Postulación duplicada rechazada",
+    "ok": true,
+    "detalle": "Ya existe una postulación con este correo para esta vacante."
+  },
+  {
+    "id": "T30",
+    "nombre": "Zona de carga rechaza formatos no admitidos",
+    "ok": true,
+    "detalle": "No se agregaron: programa.exe (formato no admitido)"
+  },
+  {
+    "id": "T31",
+    "nombre": "Crear vacante con cuestionario de filtro",
+    "ok": true,
+    "detalle": "vacante #9"
+  },
+  {
+    "id": "T32",
+    "nombre": "Editar vacante (reordenar preguntas y plazas)",
+    "ok": true,
+    "detalle": "2 plaza(s)"
+  },
+  {
+    "id": "T34",
+    "nombre": "Recalcular ranking de la vacante",
+    "ok": true,
+    "detalle": "Ranking recalculado: 0 postulación(es) ponderadas."
+  },
+  {
+    "id": "T33",
+    "nombre": "Cerrar vacante (estado Cubierta)",
+    "ok": true,
+    "detalle": "La insignia de estado muestra Cubierta"
+  },
+  {
+    "id": "T59",
+    "nombre": "Filtro ATS sin resultados muestra aviso",
+    "ok": true,
+    "detalle": "Puntaje mínimo 100"
+  },
+  {
+    "id": "T35",
+    "nombre": "Alta manual de candidato",
+    "ok": true,
+    "detalle": "candidato #31"
+  },
+  {
+    "id": "T36",
+    "nombre": "Editar datos del candidato",
+    "ok": true,
+    "detalle": "/app/candidatos/31"
+  },
+  {
+    "id": "T37",
+    "nombre": "Evaluar competencia del candidato",
+    "ok": true,
+    "detalle": "Programación Java nivel 4 (Evaluada por RRHH)"
+  },
+  {
+    "id": "T38",
+    "nombre": "Postular candidato a una vacante desde su perfil",
+    "ok": true,
+    "detalle": "Postulación registrada con un puntaje de 54.0."
+  },
+  {
+    "id": "T40",
+    "nombre": "Búsqueda de talento por puesto y postulación",
+    "ok": true,
+    "detalle": "31 candidatos rankeados para Analista Programador; 8 → 9 postulados"
+  },
+  {
+    "id": "T41",
+    "nombre": "Ver y descargar CV con permiso",
+    "ok": true,
+    "detalle": "application/pdf · attachment; filename*=UTF-8''CV_Gomez_Arias.pdf"
+  },
+  {
+    "id": "T42",
+    "nombre": "Eliminar documento del repositorio",
+    "ok": true,
+    "detalle": "1 documento antes; 0 después"
+  },
+  {
+    "id": "T39",
+    "nombre": "Eliminar candidato con sus postulaciones",
+    "ok": true,
+    "detalle": "/app/candidatos"
+  },
+  {
+    "id": "T43",
+    "nombre": "Pesos que no suman 100% no se pueden guardar",
+    "ok": true,
+    "detalle": "Suma: 130%"
+  },
+  {
+    "id": "T44",
+    "nombre": "Guardar pesos personalizados (suman 100%)",
+    "ok": true,
+    "detalle": "Pesos guardados. 6 postulación(es) recalculadas."
+  },
+  {
+    "id": "T45",
+    "nombre": "Agregar competencia requerida al perfil",
+    "ok": true,
+    "detalle": "Inglés técnico, nivel 2"
+  },
+  {
+    "id": "T46",
+    "nombre": "Modificar requisitos (años mínimos)",
+    "ok": true,
+    "detalle": "Requisitos guardados. 6 postulación(es) recalculadas."
+  },
+  {
+    "id": "T47",
+    "nombre": "Empleados: listado, brechas y exportación",
+    "ok": true,
+    "detalle": "14 empleados · CSV 200"
+  },
+  {
+    "id": "T48",
+    "nombre": "Explorador: filtrar y ordenar",
+    "ok": true,
+    "detalle": "1 fila(s) con \"SQL\""
+  },
+  {
+    "id": "T49",
+    "nombre": "Explorador: insertar fila",
+    "ok": true,
+    "detalle": "/app/datos/competencia/fila?pk={\"id_competencia\":\"36\"}&creada=1"
+  },
+  {
+    "id": "T50",
+    "nombre": "Explorador: eliminar fila",
+    "ok": true,
+    "detalle": "/app/datos/competencia"
+  },
+  {
+    "id": "T51",
+    "nombre": "Crear rol con permisos de módulos",
+    "ok": true,
+    "detalle": "rol #5"
+  },
+  {
+    "id": "T52",
+    "nombre": "Roles del sistema protegidos; rol sin usuarios se elimina",
+    "ok": true,
+    "detalle": "rol 1 sin botón Eliminar; rol nuevo eliminado"
+  },
+  {
+    "id": "T53",
+    "nombre": "Denegar un módulo a un usuario aunque su rol lo otorgue",
+    "ok": true,
+    "detalle": "Tablero, Vacantes y ranking, Candidatos, Repositorio de CV, Explorador de datos"
+  },
+  {
+    "id": "T55",
+    "nombre": "Revocar sesiones de un usuario",
+    "ok": true,
+    "detalle": "/login"
+  },
+  {
+    "id": "T54",
+    "nombre": "El superusuario no puede desactivarse a sí mismo",
+    "ok": true,
+    "detalle": "No podés desactivarte ni quitarte el rol de superusuario a vos mismo."
+  },
+  {
+    "id": "T56",
+    "nombre": "Desbloquear usuario tras intentos fallidos",
+    "ok": true,
+    "detalle": "/app"
+  },
+  {
+    "id": "T57",
+    "nombre": "Auditoría filtrada por acción",
+    "ok": true,
+    "detalle": "12 inicios de sesión"
+  },
+  {
+    "id": "T58",
+    "nombre": "Cambio de contraseña con clave actual incorrecta",
+    "ok": true,
+    "detalle": "La contraseña actual no es correcta."
+  }
+]

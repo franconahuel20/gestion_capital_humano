@@ -1,0 +1,164 @@
+[
+  {
+    "id": "T02",
+    "nombre": "Login con contraseña incorrecta",
+    "ok": true,
+    "detalle": "Correo o contraseña incorrectos. Te quedan 4 intento(s)."
+  },
+  {
+    "id": "T03",
+    "nombre": "Login de usuario desactivado",
+    "ok": true,
+    "detalle": "Tu usuario está desactivado. Pedile al administrador que lo habilite."
+  },
+  {
+    "id": "T01",
+    "nombre": "Login del superusuario",
+    "ok": true,
+    "detalle": "/app"
+  },
+  {
+    "id": "T01b",
+    "nombre": "Superusuario ve los 10 módulos",
+    "ok": true,
+    "detalle": "Tablero, Vacantes y ranking, Candidatos, Búsqueda de talento, Repositorio de CV, Puestos y perfil ATS, Empleados, Explorador de datos, Usuarios y permisos, Auditoría"
+  },
+  {
+    "id": "T06",
+    "nombre": "Superusuario crea usuario con rol Consulta",
+    "ok": true,
+    "detalle": "/app/seguridad/usuarios/7?creado=1"
+  },
+  {
+    "id": "T07",
+    "nombre": "Conceder permiso individual (botón Exportar)",
+    "ok": true,
+    "detalle": "Excepciones guardadas"
+  },
+  {
+    "id": "T08",
+    "nombre": "Usuario Consulta + excepción: ve Exportar y no Nuevo",
+    "ok": true,
+    "detalle": "módulos: Tablero, Vacantes y ranking, Candidatos, Empleados"
+  },
+  {
+    "id": "T09",
+    "nombre": "Acceso denegado a módulo sin permiso",
+    "ok": true,
+    "detalle": "/app/sin-acceso?permiso=modulo.seguridad"
+  },
+  {
+    "id": "T10",
+    "nombre": "Excepción denegar Empleados / conceder Talento",
+    "ok": true,
+    "detalle": "Tablero, Vacantes y ranking, Candidatos, Búsqueda de talento"
+  },
+  {
+    "id": "T11",
+    "nombre": "API protegida: exportar y descargar sin permiso",
+    "ok": true,
+    "detalle": "exportar 403, documento 403"
+  },
+  {
+    "id": "T12",
+    "nombre": "Postulación pública por formulario",
+    "ok": true,
+    "detalle": "P-000028"
+  },
+  {
+    "id": "T13",
+    "nombre": "Postulación pública subiendo solo el CV",
+    "ok": true,
+    "detalle": "P-000029"
+  },
+  {
+    "id": "T14",
+    "nombre": "El formulario exige campos obligatorios y consentimiento",
+    "ok": true,
+    "detalle": "checkValidity() = false con el formulario vacío"
+  },
+  {
+    "id": "T15",
+    "nombre": "Carga múltiple de CV en el repositorio",
+    "ok": true,
+    "detalle": "2 candidatos creados; aviso por CV sin correo"
+  },
+  {
+    "id": "T15b",
+    "nombre": "Detección de CV duplicado",
+    "ok": true,
+    "detalle": "Ese archivo ya está cargado para Mateo José Herrera Lima."
+  },
+  {
+    "id": "T16",
+    "nombre": "Búsqueda de texto completo con resaltado",
+    "ok": true,
+    "detalle": "14 coincidencias resaltadas"
+  },
+  {
+    "id": "T17",
+    "nombre": "Preseleccionar postulante con comentario",
+    "ok": true,
+    "detalle": "Estado actualizado."
+  },
+  {
+    "id": "T18",
+    "nombre": "Filtros ATS (solo aptos + texto en CV)",
+    "ok": true,
+    "detalle": "2 fila(s)"
+  },
+  {
+    "id": "T19",
+    "nombre": "Exportar ranking a CSV con permiso",
+    "ok": true,
+    "detalle": "200 text/csv; charset=utf-8"
+  },
+  {
+    "id": "T20",
+    "nombre": "Agregar palabra clave y recalcular",
+    "ok": true,
+    "detalle": "Palabra clave agregada"
+  },
+  {
+    "id": "T21",
+    "nombre": "Explorador: la base valida CHECK/trigger",
+    "ok": true,
+    "detalle": "La base de datos rechazó la operación: La suma de condiciones de trabajo del puesto supera el 100% (código 45000)"
+  },
+  {
+    "id": "T22",
+    "nombre": "Analista sin permiso de lectura sobre la tabla usuario",
+    "ok": true,
+    "detalle": "/app/sin-acceso?permiso=tabla.usuario.leer"
+  },
+  {
+    "id": "T22b",
+    "nombre": "Superusuario: tabla usuario en solo lectura y sin hash",
+    "ok": true,
+    "detalle": "/app/datos/usuario"
+  },
+  {
+    "id": "T23",
+    "nombre": "Cambio de contraseña del propio usuario",
+    "ok": true,
+    "detalle": ""
+  },
+  {
+    "id": "T24",
+    "nombre": "Bloqueo tras 5 intentos fallidos",
+    "ok": true,
+    "detalle": "El usuario está bloqueado por intentos fallidos. Probá de nuevo en 15 minuto(s)."
+  },
+  {
+    "id": "T25",
+    "nombre": "Auditoría registra el bloqueo",
+    "ok": true,
+    "detalle": "1 registro(s)"
+  },
+  {
+    "id": "T26",
+    "nombre": "Cerrar sesión invalida el acceso",
+    "ok": true,
+    "detalle": "/login?next=%2Fapp%2Fvacantes"
+  }
+]
