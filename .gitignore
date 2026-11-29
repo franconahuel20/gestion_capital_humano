@@ -1,0 +1,30 @@
+# Dependencias
+node_modules/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Cliente de Prisma generado (npm run prisma:generate)
+src/generated/
+
+# Variables de entorno: nunca se versionan (plantilla: .env.example)
+.env
+.env.*
+!.env.example
+
+# Registros
+*.log
+npm-debug.log*
+
+# Sistema operativo y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ajustes locales de herramientas
+.claude/settings.local.json
