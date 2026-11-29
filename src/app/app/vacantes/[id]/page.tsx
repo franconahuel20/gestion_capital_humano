@@ -10,6 +10,7 @@ import {
   BarraPuntaje,
   BotonEnlace,
   EncabezadoPagina,
+  EnlaceDescarga,
   Insignia,
   Tarjeta,
   TarjetaTitulo,
@@ -70,9 +71,9 @@ export default async function RankingVacante({ params, searchParams }: { params:
               </BotonEnlace>
             )}
             {puede(usuario, "candidatos.exportar") && (
-              <a href={`/api/exportar/ranking?${exportar}`} className={claseBoton("secundario")}>
+              <EnlaceDescarga href={`/api/exportar/ranking?${exportar}`}>
                 <Download className="size-4" /> Exportar CSV
-              </a>
+              </EnlaceDescarga>
             )}
           </>
         }

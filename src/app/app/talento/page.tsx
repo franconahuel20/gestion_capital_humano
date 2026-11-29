@@ -6,7 +6,7 @@ import { exigirPermiso, puede } from "@/lib/auth/session";
 import { consultarTalento, hayFiltros, pesosDelPuesto, type FiltrosAts } from "@/lib/consultas";
 import { numero } from "@/lib/formato";
 import { FormularioConEstado } from "@/components/formulario";
-import { BarraPuntaje, EncabezadoPagina, Insignia, Tarjeta, TarjetaTitulo, Vacio, claseBoton } from "@/components/ui";
+import { BarraPuntaje, EncabezadoPagina, EnlaceDescarga, Insignia, Tarjeta, TarjetaTitulo, Vacio, claseBoton } from "@/components/ui";
 import { postularCandidato } from "../candidatos/acciones";
 
 export const metadata: Metadata = { title: "Búsqueda de talento" };
@@ -111,9 +111,9 @@ export default async function Talento({ searchParams }: { searchParams: Promise<
         descripcion={`${puesto.codigo} · ${puesto.unidad_organizativa.nombre} · Pesos: educación ${numero(pesos?.peso_educacion)}%, experiencia ${numero(pesos?.peso_experiencia)}%, competencias ${numero(pesos?.peso_competencias)}%, palabras clave ${numero(pesos?.peso_palabras_clave)}% (sin cuestionario).`}
         acciones={
           puede(usuario, "talento.exportar") && (
-            <a href={`/api/exportar/talento?${exportar}`} className={claseBoton("secundario")}>
+            <EnlaceDescarga href={`/api/exportar/talento?${exportar}`}>
               <Download className="size-4" /> Exportar CSV
-            </a>
+            </EnlaceDescarga>
           )
         }
       />

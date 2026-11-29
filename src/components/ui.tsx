@@ -51,6 +51,27 @@ export function BotonEnlace({
   );
 }
 
+/** Enlace a un archivo generado por una ruta de API (descarga, no navegación). */
+export function EnlaceDescarga({
+  href,
+  variante = "secundario",
+  tamano = "md",
+  className,
+  children,
+}: {
+  href: string;
+  variante?: Variante;
+  tamano?: Tamano;
+  className?: string;
+  children: ReactNode;
+}) {
+  return (
+    <a href={href} download className={claseBoton(variante, tamano, className)}>
+      {children}
+    </a>
+  );
+}
+
 export function Tarjeta({ className, children }: { className?: string; children: ReactNode }) {
   return <div className={cn("rounded-xl border border-slate-200 bg-white shadow-xs", className)}>{children}</div>;
 }

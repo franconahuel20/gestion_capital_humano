@@ -56,6 +56,28 @@ function Fragmento({ texto }: { texto: string }) {
   );
 }
 
+function Acciones({ d, descargar, borrar }: { d: Documento; descargar: boolean; borrar: boolean }) {
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {descargar && ["application/pdf", "text/plain"].includes(d.tipo_mime) && (
+        <a href={`/api/documentos/${d.id_documento}?ver=1`} target="_blank" rel="noopener" className={claseBoton("secundario", "sm")} title="Ver">
+          <Eye className="size-3.5" />
+        </a>
+      )}
+      {descargar && (
+        <a href={`/api/documentos/${d.id_documento}`} className={claseBoton("secundario", "sm")} title="Descargar">
+          <Download className="size-3.5" />
+        </a>
+      )}
+      {borrar && (
+        <FormularioConEstado accion={eliminarDocumento} textoBoton="Eliminar" variante="fantasma" tamano="sm" confirmar={`¿Eliminar ${d.nombre_archivo}?`}>
+          <input type="hidden" name="idDocumento" value={d.id_documento} />
+        </FormularioConEstado>
+      )}
+    </div>
+  );
+}
+
 export default async function Documentos({
   searchParams,
 }: {
@@ -102,25 +124,6 @@ export default async function Documentos({
   const descargar = puede(usuario, "documentos.descargar");
   const borrar = puede(usuario, "documentos.eliminar");
 
-  const Acciones = ({ d }: { d: Documento }) => (
-    <div className="flex flex-wrap gap-1.5">
-      {descargar && ["application/pdf", "text/plain"].includes(d.tipo_mime) && (
-        <a href={`/api/documentos/${d.id_documento}?ver=1`} target="_blank" rel="noopener" className={claseBoton("secundario", "sm")} title="Ver">
-          <Eye className="size-3.5" />
-        </a>
-      )}
-      {descargar && (
-        <a href={`/api/documentos/${d.id_documento}`} className={claseBoton("secundario", "sm")} title="Descargar">
-          <Download className="size-3.5" />
-        </a>
-      )}
-      {borrar && (
-        <FormularioConEstado accion={eliminarDocumento} textoBoton="Eliminar" variante="fantasma" tamano="sm" confirmar={`¿Eliminar ${d.nombre_archivo}?`}>
-          <input type="hidden" name="idDocumento" value={d.id_documento} />
-        </FormularioConEstado>
-      )}
-    </div>
-  );
 
   return (
     <>
@@ -213,7 +216,7 @@ export default async function Documentos({
               {d.fragmento && <Fragmento texto={d.fragmento} />}
               <div className="mt-auto flex items-center justify-between gap-2 pt-3">
                 <Insignia>{etiqueta("tipoDocumento", d.tipo_documento)}</Insignia>
-                <Acciones d={d} />
+                <Acciones d={d} descargar={descargar} borrar={borrar} />
               </div>
             </Tarjeta>
           ))}
@@ -248,7 +251,7 @@ export default async function Documentos({
                     <td className="text-right whitespace-nowrap">{tamanoArchivo(d.tamano_bytes)}</td>
                     <td className="whitespace-nowrap text-xs">{fechaHora(d.fecha_carga)}</td>
                     <td>
-                      <Acciones d={d} />
+                      <Acciones d={d} descargar={descargar} borrar={borrar} />
                     </td>
                   </tr>
                 ))}

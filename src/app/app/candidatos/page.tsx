@@ -5,7 +5,7 @@ import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/db";
 import { exigirPermiso, puede } from "@/lib/auth/session";
 import { etiqueta, fecha, numero } from "@/lib/formato";
-import { BotonEnlace, EncabezadoPagina, Insignia, Paginacion, Tarjeta, Vacio, claseBoton } from "@/components/ui";
+import { BotonEnlace, EncabezadoPagina, EnlaceDescarga, Insignia, Paginacion, Tarjeta, Vacio, claseBoton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Candidatos" };
 
@@ -82,9 +82,9 @@ export default async function Candidatos({ searchParams }: { searchParams: Promi
         acciones={
           <>
             {puede(usuario, "candidatos.exportar") && (
-              <a href="/api/exportar/candidatos" className={claseBoton("secundario")}>
+              <EnlaceDescarga href="/api/exportar/candidatos">
                 <Download className="size-4" /> Exportar CSV
-              </a>
+              </EnlaceDescarga>
             )}
             {puede(usuario, "candidatos.crear") && (
               <BotonEnlace href="/app/candidatos/nuevo">

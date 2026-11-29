@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { prisma } from "@/lib/db";
 import { exigirPermiso, puede } from "@/lib/auth/session";
 import { fecha } from "@/lib/formato";
-import { EncabezadoPagina, Insignia, Tarjeta, claseBoton } from "@/components/ui";
+import { EncabezadoPagina, EnlaceDescarga, Insignia, Tarjeta, claseBoton } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Empleados" };
 
@@ -42,9 +42,9 @@ export default async function Empleados({ searchParams }: { searchParams: Promis
         descripcion="Personal de la institución, puesto que ocupa y brechas entre sus competencias y las que pide su puesto (base del Plan de Nivelación)."
         acciones={
           puede(usuario, "empleados.exportar") && (
-            <a href="/api/exportar/empleados" className={claseBoton("secundario")}>
+            <EnlaceDescarga href="/api/exportar/empleados">
               <Download className="size-4" /> Exportar CSV
-            </a>
+            </EnlaceDescarga>
           )
         }
       />
