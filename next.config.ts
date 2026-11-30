@@ -14,6 +14,11 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // Paquetes de Node que no conviene empaquetar (drivers y lectores de PDF/DOCX)
   serverExternalPackages: ["pg", "@prisma/adapter-pg", "unpdf", "mammoth", "bcryptjs"],
+  // Certificado de la CA de Supabase: DATABASE_URL lo lee en tiempo de ejecución
+  // (sslrootcert=certs/prod-ca-2021.crt), así que se incluye en cada función de Vercel.
+  outputFileTracingIncludes: {
+    "/**": ["./certs/**/*.crt"],
+  },
   experimental: {
     // Formularios con archivos adjuntos (CV de hasta 5 MB)
     serverActions: { bodySizeLimit: "6mb" },
